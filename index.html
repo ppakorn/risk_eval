@@ -2,486 +2,225 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Change Category Criteria Calculator - Dark Theme</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Scoring - AI Business</title>
     <style>
-        /* Define a consistent accent color variable for easier changes */
         :root {
-            --accent-color-primary: #00bfa5; /* Darker teal/green */
-            --accent-color-secondary: #ffeb3b; /* Yellow for scores */
-            --accent-color-alert: #ff6e40; /* Orange/Red for total score */
-            --bg-dark: #1e1e1e;
-            --bg-medium: #2a2a2a;
-            --bg-selected: #3a3a3a; /* New: Specific background color for selected state */
-            --border-dark: #3a3a3a;
-            --text-light: #e0e0e0;
-            --text-white: #ffffff;
-            --hover-bg: #333333;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --accent-color: #3498db;
+            --border-color: #333;
+            --selected-bg: rgba(52, 152, 219, 0.15);
+            --high-risk: #cf6679;
+            --med-risk: #ffb74d;
+            --low-risk: #81c784;
         }
-
-        /* --- Dark Theme Styles --- */
-        body { 
-            font-family: Arial, sans-serif; 
-            max-width: 900px; 
-            margin: 0 auto; 
-            padding: 20px; 
-            background-color: var(--bg-dark);
-            color: var(--text-light);
-        }
-        h1, h2 { 
-            color: var(--accent-color-primary);
-            border-bottom: 2px solid var(--accent-color-primary);
-            padding-bottom: 10px;
-        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-color); line-height: 1.6; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: var(--card-bg); padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        h1 { color: var(--accent-color); margin-top: 0; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .meta { font-size: 0.85em; color: #888; margin-bottom: 30px; }
         
-        /* --- Form & Criterion Group Styling --- */
-        .criterion-group { 
-            margin-bottom: 30px; 
-            padding: 15px; 
-            border: 1px solid var(--border-dark); 
-            border-radius: 8px; 
-            background-color: var(--bg-medium);
-        }
-        .criterion-group label.group-title { 
-            display: block; 
-            margin-bottom: 15px; 
-            font-size: 1.2em; 
-            font-weight: bold; 
-            color: var(--text-white);
-        }
-
-        /* --- Radio Button Styling --- */
-        .radio-option {
-            display: block;
-            margin-bottom: 10px;
-            cursor: pointer;
-            padding: 8px 12px;
-            border-radius: 4px;
-            border: 1px solid var(--border-dark); /* Default border */
-            background-color: var(--bg-medium); /* Default background of the option box */
-            transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
-            position: relative;
-        }
-        .radio-option:hover {
-            background-color: var(--hover-bg);
-        }
+        .criteria-group { margin-bottom: 25px; border: 1px solid var(--border-color); padding: 20px; border-radius: 8px; }
+        .criteria-title { font-weight: bold; font-size: 1.1em; margin-bottom: 15px; color: var(--accent-color); display: block; }
         
-        /* Input is invisible but selectable over the whole area */
-        .radio-option input[type="radio"] {
-            position: absolute;
-            left: 0;
-            top: 0;
-            opacity: 0;
-            width: 100%;
-            height: 100%;
-            cursor: pointer;
-            z-index: 10;
-        }
-
-        /* 🚀 THE CRITICAL FIX: Highlight the entire box on selection (Border + Background) */
-        .radio-option:has(input[type="radio"]:checked) {
-            border-color: var(--accent-color-primary);
-            box-shadow: 0 0 0 2px var(--accent-color-primary); 
-            background-color: var(--bg-selected); /* Highlight the whole box background */
-        }
-        
-        /* Ensure hover doesn't override checked state background dramatically */
-        .radio-option:has(input[type="radio"]:checked):hover {
-            background-color: var(--bg-selected); /* Keep the selected background on hover */
-        }
-
-
-        /* The visible label content */
-        .radio-option .label-content {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 4px 0;
-            z-index: 5;
-        }
-        
-        /* Score label */
-        .score-label {
-            font-weight: bold;
-            color: var(--accent-color-secondary);
-            min-width: 50px;
-            text-align: right;
-            padding-left: 10px;
-        }
-
-        /* --- Button Styling --- */
-        button { 
-            padding: 12px 20px; 
-            background-color: var(--accent-color-primary); 
-            color: var(--bg-dark); 
-            border: none; 
-            border-radius: 4px; 
+        /* Updated Option Styling for Clarity */
+        .option { 
+            display: flex; 
+            align-items: flex-start; 
+            margin-bottom: 10px; 
             cursor: pointer; 
-            font-size: 1.1em;
-            font-weight: bold;
-            transition: background-color 0.2s;
+            padding: 12px; 
+            border-radius: 6px; 
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+            background: rgba(255, 255, 255, 0.03);
         }
-        button:hover { 
-            background-color: #008f7f; 
+        .option:hover { background: rgba(255, 255, 255, 0.08); }
+        
+        /* Highlight state for the selected radio parent */
+        .option.selected {
+            background: var(--selected-bg);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.2);
         }
 
-        /* --- Summary Styling --- */
-        #summary { 
-            margin-top: 40px; 
-            padding: 20px; 
-            border: 2px solid var(--accent-color-primary); 
-            background-color: #112d27;
-            border-radius: 8px; 
-            display: none;
-        }
-        .summary-item { 
-            margin-bottom: 8px;
-            padding: 5px 0;
-            border-bottom: 1px dashed var(--border-dark);
-        }
-        .summary-item strong {
-            color: var(--accent-color-primary);
-        }
-        .total-score { 
-            font-size: 1.5em; 
-            font-weight: bold; 
-            margin-top: 15px; 
-            color: var(--accent-color-alert);
-            padding-top: 10px;
-            border-top: 2px solid var(--border-dark);
-        }
+        input[type="radio"] { margin-top: 5px; margin-right: 15px; transform: scale(1.2); cursor: pointer; }
+        .option-text { flex: 1; cursor: pointer; }
+        .notes { font-size: 0.85em; color: #aaa; font-style: italic; display: block; margin-top: 4px; }
+        
+        button { background: var(--accent-color); color: white; border: none; padding: 15px 30px; border-radius: 6px; cursor: pointer; font-size: 1.1em; width: 100%; margin-top: 20px; font-weight: bold; transition: background 0.2s; }
+        button:hover { background: #2980b9; }
+        
+        #summary { margin-top: 40px; display: none; padding: 25px; border-radius: 8px; border: 2px solid var(--border-color); animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .res-high { border-color: var(--high-risk) !important; background: rgba(207, 102, 121, 0.05); }
+        .res-med { border-color: var(--med-risk) !important; background: rgba(255, 183, 77, 0.05); }
+        .res-low { border-color: var(--low-risk) !important; background: rgba(129, 199, 132, 0.05); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; color: var(--text-color); }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--accent-color); text-transform: uppercase; font-size: 0.8em; }
     </style>
 </head>
 <body>
 
-    <h1>Change Category Evaluation</h1>
-    <form id="criteria-form">
+<div class="container">
+    <h1>Change Risk Scoring (AI Business)</h1>
+    <p class="meta">Proposal Version 0.1 | 15 Jan 2026 | By: tassapol.a</p>
 
-        <div class="criterion-group">
-            <label class="group-title">1. Downtime Required</label>
-            <label class="radio-option">
-                <input type="radio" name="downtime" value="5">
-                <span class="label-content">
-                    <span>>60 minutes outside schedule maintenance window</span>
-                    <span class="score-label">Score: 5</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="downtime" value="4">
-                <span class="label-content">
-                    <span><60 minutes outside schedule maintenance window</span>
-                    <span class="score-label">Score: 4</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="downtime" value="3">
-                <span class="label-content">
-                    <span>Downtime in scheduled maintenance window</span>
-                    <span class="score-label">Score: 3</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="downtime" value="2">
-                <span class="label-content">
-                    <span>No downtime</span>
-                    <span class="score-label">Score: 2</span>
-                </span>
-            </label>
+    <form id="riskForm">
+        <div class="criteria-group">
+            <span class="criteria-title">1. Time of change</span>
+            <label class="option"><input type="radio" name="c1" value="1" onclick="updateSelection(this)" required><span class="option-text">22:00 - 06:00 (Score: 1) <span class="notes">Regardless of weekend or holiday </span></span></label>
+            <label class="option"><input type="radio" name="c1" value="2" onclick="updateSelection(this)"><span class="option-text">20:00 - 22:00 or 06:00 - 08:00 (Score: 2) </span></label>
+            <label class="option"><input type="radio" name="c1" value="3" onclick="updateSelection(this)"><span class="option-text">08:00 - 20:00 (Score: 3) </span></label>
         </div>
 
-        <div class="criterion-group">
-            <label class="group-title">2. Business Impact (End user)</label>
-            <label class="radio-option">
-                <input type="radio" name="impact-user" value="5">
-                <span class="label-content">
-                    <span>>150 users</span>
-                    <span class="score-label">Score: 5</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="impact-user" value="4">
-                <span class="label-content">
-                    <span>50 – 150 users</span>
-                    <span class="score-label">Score: 4</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="impact-user" value="3">
-                <span class="label-content">
-                    <span>11 – 49 users</span>
-                    <span class="score-label">Score: 3</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="impact-user" value="2">
-                <span class="label-content">
-                    <span><10 users</span>
-                    <span class="score-label">Score: 2</span>
-                </span>
-            </label>
+        <div class="criteria-group">
+            <span class="criteria-title">2. Technical location of change</span>
+            <label class="option"><input type="radio" name="c2" value="1" onclick="updateSelection(this)" required><span class="option-text">Web content (Score: 1) <span class="notes">e.g. ainu.tech website </span></span></label>
+            <label class="option"><input type="radio" name="c2" value="2" onclick="updateSelection(this)"><span class="option-text">Client mobile SDK / Web SDK (frontend) (Score: 2) </span></label>
+            <label class="option"><input type="radio" name="c2" value="4" onclick="updateSelection(this)"><span class="option-text">API (Score: 4) </span></label>
         </div>
 
-        <div class="criterion-group">
-            <label class="group-title">3. Test Environment</label>
-            <label class="radio-option">
-                <input type="radio" name="test-env" value="4">
-                <span class="label-content">
-                    <span>No Test performed.</span>
-                    <span class="score-label">Score: 4</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="test-env" value="3">
-                <span class="label-content">
-                    <span>Only SIT was performed with test result.</span>
-                    <span class="score-label">Score: 3</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="test-env" value="2">
-                <span class="label-content">
-                    <span>UAT performed in Test Environment that is partially equivalence to Production Environment.</span>
-                    <span class="score-label">Score: 2</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="test-env" value="1">
-                <span class="label-content">
-                    <span>UAT performed in Test Environment that is equal to Production Environment.</span>
-                    <span class="score-label">Score: 1</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="test-env" value="1">
-                <span class="label-content">
-                    <span>Not Applicable</span>
-                    <span class="score-label">Score: 1</span>
-                </span>
-            </label>
+        <div class="criteria-group">
+            <span class="criteria-title">3. Customer impact probability</span>
+            <label class="option"><input type="radio" name="c3" value="1" onclick="updateSelection(this)" required><span class="option-text">No or very low impact (Score: 1) <span class="notes">e.g. log change, firewall rules </span></span></label>
+            <label class="option"><input type="radio" name="c3" value="2" onclick="updateSelection(this)"><span class="option-text">Some features/customers might be impacted (Score: 2) <span class="notes">Performance or availability impact </span></span></label>
+            <label class="option"><input type="radio" name="c3" value="3" onclick="updateSelection(this)"><span class="option-text">All customers / critical features could be impacted (Score: 3) </span></label>
         </div>
 
-        <div class="criterion-group">
-            <label class="group-title">4. Scope of Change (Implementer Team)</label>
-            <label class="radio-option">
-                <input type="radio" name="scope" value="5">
-                <span class="label-content">
-                    <span>Four or More Implementer Team</span>
-                    <span class="score-label">Score: 5</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="scope" value="4">
-                <span class="label-content">
-                    <span>Three Implementer Team</span>
-                    <span class="score-label">Score: 4</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="scope" value="3">
-                <span class="label-content">
-                    <span>Two Implementer Team</span>
-                    <span class="score-label">Score: 3</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="scope" value="2">
-                <span class="label-content">
-                    <span>One Implementer Team</span>
-                    <span class="score-label">Score: 2</span>
-                </span>
-            </label>
+        <div class="criteria-group">
+            <span class="criteria-title">4. Functional testing</span>
+            <label class="option"><input type="radio" name="c4" value="1" onclick="updateSelection(this)" required><span class="option-text">Thoroughly tested (Score: 1) <span class="notes">All-SDK regressions and new functions </span></span></label>
+            <label class="option"><input type="radio" name="c4" value="2" onclick="updateSelection(this)"><span class="option-text">Partially tested with regression test (Score: 2) </span></label>
+            <label class="option"><input type="radio" name="c4" value="3" onclick="updateSelection(this)"><span class="option-text">Partially tested with no regression test (Score: 3) </span></label>
+            <label class="option"><input type="radio" name="c4" value="4" onclick="updateSelection(this)"><span class="option-text">No test done (Score: 4) </span></label>
         </div>
 
-        <div class="criterion-group">
-            <label class="group-title">5. Back-out Plan (Rollback Approach)</label>
-            <label class="radio-option">
-                <input type="radio" name="backout" value="5">
-                <span class="label-content">
-                    <span>Cannot performed rollback</span>
-                    <span class="score-label">Score: 5</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="backout" value="4">
-                <span class="label-content">
-                    <span>Be able to rollback by require fixing on failed</span>
-                    <span class="score-label">Score: 4</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="backout" value="3">
-                <span class="label-content">
-                    <span>Be able to rollback and be tested</span>
-                    <span class="score-label">Score: 3</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="backout" value="2">
-                <span class="label-content">
-                    <span>Be able to rollback and has successful performed before</span>
-                    <span class="score-label">Score: 2</span>
-                </span>
-            </label>
+        <div class="criteria-group">
+            <span class="criteria-title">5. NFT & performance testing</span>
+            <label class="option"><input type="radio" name="c5" value="1" onclick="updateSelection(this)" required><span class="option-text">3 out of 3 NFTs (Score: 1) <span class="notes">Load, Volume, Endurance tested </span></span></label>
+            <label class="option"><input type="radio" name="c5" value="2" onclick="updateSelection(this)"><span class="option-text">2 out of 3 NFTs (Score: 2) </span></label>
+            <label class="option"><input type="radio" name="c5" value="3" onclick="updateSelection(this)"><span class="option-text">1 out of 3 NFTs (Score: 3) </span></label>
+            <label class="option"><input type="radio" name="c5" value="4" onclick="updateSelection(this)"><span class="option-text">No NFTs done (Score: 4) </span></label>
         </div>
 
-        <div class="criterion-group">
-            <label class="group-title">6. Impact Level (Other Systems/Applications)</label>
-            <label class="radio-option">
-                <input type="radio" name="impact-level" value="5">
-                <span class="label-content">
-                    <span>>3 systems/applications OR >0 Premium OR >1 Platinum</span>
-                    <span class="score-label">Score: 5</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="impact-level" value="4">
-                <span class="label-content">
-                    <span>2-3 other systems/applications OR 1 Platinum system/application</span>
-                    <span class="score-label">Score: 4</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="impact-level" value="3">
-                <span class="label-content">
-                    <span>1 system/application</span>
-                    <span class="score-label">Score: 3</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="impact-level" value="2">
-                <span class="label-content">
-                    <span>None</span>
-                    <span class="score-label">Score: 2</span>
-                </span>
-            </label>
+        <div class="criteria-group">
+            <span class="criteria-title">6. Code scope confidence</span>
+            <label class="option"><input type="radio" name="c6" value="1" onclick="updateSelection(this)" required><span class="option-text">Only code for this change (Score: 1) </span></label>
+            <label class="option"><input type="radio" name="c6" value="2" onclick="updateSelection(this)"><span class="option-text">Minor other code, already reviewed (Score: 2) </span></label>
+            <label class="option"><input type="radio" name="c6" value="3" onclick="updateSelection(this)"><span class="option-text">Major code with many reviews (Score: 3) </span></label>
+            <label class="option"><input type="radio" name="c6" value="4" onclick="updateSelection(this)"><span class="option-text">Major other code with limited/no review (Score: 4) </span></label>
         </div>
 
-        <div class="criterion-group">
-            <label class="group-title">7. System/Data impacted (Security)</label>
-            <label class="radio-option">
-                <input type="radio" name="security" value="5">
-                <span class="label-content">
-                    <span>Internet facing systems, which impact to confidential data</span>
-                    <span class="score-label">Score: 5</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="security" value="4">
-                <span class="label-content">
-                    <span>Internet facing systems, which impact to non-confidential data OR non-internet facing systems impact to confidential data</span>
-                    <span class="score-label">Score: 4</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="security" value="3">
-                <span class="label-content">
-                    <span>Internet facing systems, which does not impact to data OR non-internet facing systems, which impact to non-confidential data</span>
-                    <span class="score-label">Score: 3</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="security" value="2">
-                <span class="label-content">
-                    <span>No access to data</span>
-                    <span class="score-label">Score: 2</span>
-                </span>
-            </label>
+        <div class="criteria-group">
+            <span class="criteria-title">7. Data corruption chance</span>
+            <label class="option"><input type="radio" name="c7" value="1" onclick="updateSelection(this)" required><span class="option-text">No data corruption risk (Score: 1) </span></label>
+            <label class="option"><input type="radio" name="c7" value="4" onclick="updateSelection(this)"><span class="option-text">Might have customer or important IT data corruption (Score: 4) </span></label>
         </div>
 
-        <div class="criterion-group">
-            <label class="group-title">8. Deployment Rehearsal</label>
-            <label class="radio-option">
-                <input type="radio" name="rehearsal" value="3">
-                <span class="label-content">
-                    <span>Never performed deployment test</span>
-                    <span class="score-label">Score: 3</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="rehearsal" value="2">
-                <span class="label-content">
-                    <span>Partially performed deployment test OR test/mock environment is not equivalent to production</span>
-                    <span class="score-label">Score: 2</span>
-                </span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="rehearsal" value="1">
-                <span class="label-content">
-                    <span>Successfully performed before with similar steps and equivalent environment to production</span>
-                    <span class="score-label">Score: 1</span>
-                </span>
-            </label>
+        <div class="criteria-group">
+            <span class="criteria-title">8. Rollback plan</span>
+            <label class="option"><input type="radio" name="c8" value="1" onclick="updateSelection(this)" required><span class="option-text">Can easily rollback (Score: 1) </span></label>
+            <label class="option"><input type="radio" name="c8" value="2" onclick="updateSelection(this)"><span class="option-text">Rollback plan with challenges (Score: 2) </span></label>
+            <label class="option"><input type="radio" name="c8" value="3" onclick="updateSelection(this)"><span class="option-text">No rollback plan or can't rollback (Score: 3) </span></label>
         </div>
 
-        <button type="submit">Calculate Change Category Score</button>
+        <button type="button" onclick="calculateRisk()">Calculate Risk & Generate Summary</button>
     </form>
-    
+
     <div id="summary">
-        <h2>Evaluation Summary</h2>
-        <div id="summary-details"></div>
-        <div class="total-score" id="total-score"></div>
+        <h2 id="riskHeading"></h2>
+        <div style="font-size: 1.2em; margin-bottom: 10px;">Total Score: <span id="finalScore" style="font-weight: bold;"></span></div>
+        <div style="font-size: 1.1em; margin-bottom: 20px;">Authorized by: <span id="authorizedBy" style="text-decoration: underline;"></span></div>
+        
+        <h3>Selection Summary</h3>
+        <table id="summaryTable">
+            <thead>
+                <tr><th>Criteria</th><th>Selected Answer</th><th>Score</th></tr>
+            </thead>
+            <tbody id="summaryBody"></tbody>
+        </table>
     </div>
+</div>
 
-    <script>
-        // JavaScript logic remains the same as the previous version
-        document.getElementById('criteria-form').addEventListener('submit', function(e) {
-            e.preventDefault(); 
+<script>
+// Logic to visually highlight the selected radio row
+function updateSelection(radio) {
+    const groupName = radio.name;
+    const radiosInGroup = document.getElementsByName(groupName);
+    
+    radiosInGroup.forEach(r => {
+        r.parentElement.classList.remove('selected');
+    });
+    
+    if (radio.checked) {
+        radio.parentElement.classList.add('selected');
+    }
+}
 
-            const form = e.target;
-            const criteria = [
-                { id: 'downtime', name: '1. Downtime Required' },
-                { id: 'impact-user', name: '2. Business Impact (End user)' },
-                { id: 'test-env', name: '3. Test Environment' },
-                { id: 'scope', name: '4. Scope of Change' },
-                { id: 'backout', name: '5. Back-out Plan' },
-                { id: 'impact-level', name: '6. Impact Level (Other Systems)' },
-                { id: 'security', name: '7. System/Data Impacted (Security)' },
-                { id: 'rehearsal', name: '8. Deployment Rehearsal' }
-            ];
+function calculateRisk() {
+    const questions = [
+        "Time of change", "Technical location", "Customer impact", "Functional testing",
+        "NFT & performance", "Code scope", "Data corruption", "Rollback plan"
+    ];
+    
+    let totalScore = 0;
+    let tableRows = "";
+    let allAnswered = true;
 
-            let totalScore = 0;
-            const summaryDetails = document.getElementById('summary-details');
-            summaryDetails.innerHTML = ''; 
-
-            let allSelected = true;
-
-            criteria.forEach(criterion => {
-                const checkedRadio = form.querySelector(`input[name="${criterion.id}"]:checked`);
-                
-                if (!checkedRadio) {
-                    allSelected = false;
-                    return;
-                }
-                
-                const score = parseInt(checkedRadio.value, 10);
-                
-                const labelContentSpan = checkedRadio.closest('.radio-option').querySelector('.label-content > span:first-child');
-                const selectedText = labelContentSpan ? labelContentSpan.textContent.trim() : 'N/A';
-                
+    for (let i = 1; i <= 8; i++) {
+        const name = (i === 7) ? 'c7' : (i === 8) ? 'c8' : 'c' + i;
+        const radios = document.getElementsByName(name);
+        let checked = false;
+        for (const radio of radios) {
+            if (radio.checked) {
+                const score = parseInt(radio.value);
                 totalScore += score;
-
-                const detailItem = document.createElement('div');
-                detailItem.classList.add('summary-item');
-                detailItem.innerHTML = `
-                    <strong>${criterion.name}:</strong> 
-                    ${selectedText} 
-                    (Score: ${score})
-                `;
-                summaryDetails.appendChild(detailItem);
-            });
-
-            const summaryDiv = document.getElementById('summary');
-            const totalScoreDiv = document.getElementById('total-score');
-
-            if (allSelected) {
-                totalScoreDiv.textContent = `TOTAL CHANGE CATEGORY SCORE: ${totalScore}`;
-                summaryDiv.style.display = 'block';
-            } else {
-                alert('Please select an option for ALL criteria before submitting.');
-                summaryDiv.style.display = 'none';
+                const text = radio.parentElement.innerText.split('(Score:')[0].trim();
+                tableRows += `<tr><td>${questions[i-1]}</td><td>${text}</td><td>${score}</td></tr>`;
+                checked = true;
+                break;
             }
-        });
+        }
+        if (!checked) allAnswered = false;
+    }
 
-        document.getElementById('summary').style.display = 'none';
-    </script>
+    if (!allAnswered) {
+        alert("Please select an answer for all 8 criteria.");
+        return;
+    }
+
+    const summary = document.getElementById('summary');
+    const heading = document.getElementById('riskHeading');
+    const scoreSpan = document.getElementById('finalScore');
+    const authSpan = document.getElementById('authorizedBy');
+    
+    scoreSpan.innerText = totalScore;
+    document.getElementById('summaryBody').innerHTML = tableRows;
+    summary.style.display = 'block';
+    summary.className = '';
+
+    // Risk levels and authorizers from 
+    if (totalScore >= 19) {
+        heading.innerText = "HIGH RISK";
+        authSpan.innerText = "CAB and senior venture director ";
+        summary.classList.add('res-high');
+    } else if (totalScore >= 15) {
+        heading.innerText = "MEDIUM RISK";
+        authSpan.innerText = "Change manager ";
+        summary.classList.add('res-med');
+    } else {
+        heading.innerText = "LOW RISK";
+        authSpan.innerText = "Change manager ";
+        summary.classList.add('res-low');
+    }
+    
+    window.scrollTo({ top: summary.offsetTop - 20, behavior: 'smooth' });
+}
+</script>
 </body>
 </html>
